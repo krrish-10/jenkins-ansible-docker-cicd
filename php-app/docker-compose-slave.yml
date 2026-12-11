@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  jenkins-slave:
+    image: jenkins-slave:latest
+    container_name: jenkins-slave-1
+    hostname: jenkins-slave-1
+    privileged: true                  # <--- CRITICAL FIX 1
+    user: root                        # <--- CRITICAL FIX 2 (Run as root to fix perms)
+    ports:
+      - "2222:22"
+    environment:
+      - JENKINS_AGENT_SSH_PUBKEY=${JENKINS_AGENT_SSH_PUBKEY}
+      - JAVA_OPTS="-Djava.io.tmpdir=/tmp" # <--- CRITICAL FIX 3
+    volumes:
+      # Fix Mac Socket Path
+      - /Users/${USER}/.docker/run/docker.sock:/var/run/docker.sock
+      # Persistent Workspace
+      - jenkins-slave-workspace:/home/jenkins/agent
+      # SSH Key (Read Only)
+      - ${HOME}/.ssh/id_rsa:/root/.ssh/id_rsa:ro # Moved to root/.ssh since we run as root
+    networks:
+      - jenkins-network
+    restart: unless-stopped
+    command: |
+      bash -c "
+        # 1. Enable Root Login in SSH Config
+        sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+        sed -i 's/PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+        
+        # 2. Start SSH Service
+        service ssh restart
+
+        # 3. Setup SSH Access for Jenkins Master
+        mkdir -p /root/.ssh
+        echo '${JENKINS_AGENT_SSH_PUBKEY}' > /root/.ssh/authorized_keys
+        chmod 600 /root/.ssh/authorized_keys
+        chmod 700 /root/.ssh
+        
+        # 4. Ensure Workspace Exists
+        mkdir -p /home/jenkins/agent
+        chmod 777 /home/jenkins/agent
+
+        # 5. Keep container running
+        tail -f /dev/null
+      "
+
+
+volumes:
+  jenkins-slave-workspace:
+
+networks:
+  jenkins-network:
+    driver: bridge

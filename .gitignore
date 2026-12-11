@@ -1,0 +1,27 @@
+# Documentation & local solution docs (kept locally, not checked in)
+*.docx
+~$*.docx
+*.pdf
+
+# Secrets & Credentials
+*.pem
+*.key
+*accessKeys*.csv
+*credentials*.csv
+.env
+.env.*
+
+# Archives & Binaries
+*.zip
+*.tar.gz
+*.tgz
+
+# Build outputs & IDE/OS files
+target/
+build/
+dist/
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.iml
