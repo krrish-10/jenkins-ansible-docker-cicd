@@ -1,17 +1,34 @@
-# CI/CD Pipeline with Jenkins, Ansible, and Docker
+# Jenkins, Ansible & Docker CI/CD Pipeline
 
-## Overview
-Automated CI/CD pipeline that provisions test/production environments using Ansible, containerizes a modular PHP web application with Docker, and orchestrates deployments via Jenkins on every push to the main branch.
+An automated CI/CD workflow that provisions target servers with Ansible, builds and containerizes a modular PHP web application with Docker, and orchestrates deployments through Jenkins.
 
-## Problem Statement & Architecture
-- **Version Control:** Git/GitHub triggers automated pipeline builds on push.
-- **Configuration Management:** Ansible playbooks (`install-docker.yml`, `hosts.ini`) provision Docker and dependencies on target nodes.
-- **Containerization:** Packages the PHP web application into a Docker image using `Dockerfile`.
-- **Pipeline Orchestration:** Jenkins master/agent setup (`jenkins-agent/`, `Jenkinsfile`) automates build, test deployment, rollback on failure, and production promotion.
+## Key Features
+- **Infrastructure Provisioning:** Automated Docker installation and host configuration using Ansible playbooks (`install-docker.yml`, `hosts.ini`).
+- **Containerized Application:** Packages the PHP web application into a portable Docker image (`php-app/Dockerfile`).
+- **Distributed Builds:** Includes Dockerized Jenkins agent configuration (`jenkins-agent/`) for isolated pipeline execution.
+- **Automated Deployment & Cleanup:** Jenkins pipeline (`php-app/Jenkinsfile`) handles build, test deployment, and container cleanup on failure.
+
+## Tech Stack
+- **CI/CD:** Jenkins (Pipeline & Agent nodes)
+- **Configuration Management:** Ansible
+- **Containerization:** Docker, Docker Compose
+- **Application:** PHP
 
 ## Repository Structure
-- `php-app/` — Application source, `Dockerfile`, `Jenkinsfile`, and agent compose configuration.
-- `docker/` — Docker configuration files.
-- `jenkins-agent/` — Jenkins agent `Dockerfile.jenkins-slave` and `docker-compose-slave.yml`.
-- `install-docker.yml`, `hosts.ini`, `job1.sh`, `Job2.sh` — Ansible playbook, inventory, and job scripts.
-- `docs/` — Local reference documentation (`.docx` files are excluded from Git via `.gitignore`).
+```text
+├── php-app/             # PHP web app, Dockerfile, Jenkinsfile
+├── jenkins-agent/       # Jenkins agent Dockerfile and Compose config
+├── docker/              # Docker configuration
+├── install-docker.yml   # Ansible playbook to provision Docker
+├── hosts.ini            # Ansible inventory
+├── job1.sh / Job2.sh    # Pipeline helper scripts
+└── docs/                # Local reference documentation
+```
+
+## Getting Started
+1. Update `hosts.ini` with your target server IP addresses and SSH credentials.
+2. Run the Ansible playbook to provision Docker on target hosts:
+   ```bash
+   ansible-playbook -i hosts.ini install-docker.yml
+   ```
+3. Configure a Jenkins Pipeline job pointing to `php-app/Jenkinsfile` and connect your Jenkins agent using `jenkins-agent/docker-compose-slave.yml`.
